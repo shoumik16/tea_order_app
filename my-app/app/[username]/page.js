@@ -15,7 +15,7 @@ export default async function UserPage({ params }) {
       </h1>
 
       <p className="my-4">
-        Choose an amount to support this useeer.
+        Choose an amount to support this useeerii.
       </p>
 
       <PaymentButtons username={username} />
