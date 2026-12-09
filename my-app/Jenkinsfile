@@ -1,0 +1,103 @@
+
+
+pipeline {
+    agent any
+
+    options {
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        VERCEL_PROJECT_NAME = 'shom_1'
+        VERCEL_SCOPE = 'shom2'
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Downloading source code from GitHub...'
+                checkout scm
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                dir('my-app') {
+                    echo 'Installing dependencies...'
+                    sh 'npm ci'
+                }
+            }
+        }
+
+        stage('Testing') {
+            steps {
+                echo 'Testing done'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                dir('my-app') {
+                    withCredentials([
+                        string(
+                            credentialsId: 'VERCEL_TOKEN',
+                            variable: 'VERCEL_TOKEN'
+                        )
+                    ]) {
+                        sh '''
+                            npx --yes vercel@latest link \
+                              --yes \
+                              --project="$VERCEL_PROJECT_NAME" \
+                              --scope="$VERCEL_SCOPE" \
+                              --token="$VERCEL_TOKEN"
+
+                            npx --yes vercel@latest pull \
+                              --yes \
+                              --environment=production \
+                              --token="$VERCEL_TOKEN"
+
+                            npx --yes vercel@latest build \
+                              --prod \
+                              --token="$VERCEL_TOKEN"
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Deploy to Vercel') {
+            steps {
+                dir('my-app') {
+                    withCredentials([
+                        string(
+                            credentialsId: 'VERCEL_TOKEN',
+                            variable: 'VERCEL_TOKEN'
+                        )
+                    ]) {
+                        sh '''
+                            npx --yes vercel@latest deploy \
+                              --prebuilt \
+                              --prod \
+                              --token="$VERCEL_TOKEN"
+                        '''
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'CI/CD Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'CI/CD Pipeline failed!'
+        }
+
+        always {
+            echo 'Jenkins pipeline execution finished.'
+        }
+    }
+}
