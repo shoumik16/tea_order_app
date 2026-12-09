@@ -1,5 +1,4 @@
 
-
 pipeline {
     agent any
 
@@ -25,7 +24,7 @@ pipeline {
             steps {
                 dir('my-app') {
                     echo 'Installing dependencies...'
-                    sh 'npm ci'
+                    bat 'npm ci'
                 }
             }
         }
@@ -45,21 +44,18 @@ pipeline {
                             variable: 'VERCEL_TOKEN'
                         )
                     ]) {
-                        sh '''
-                            npx --yes vercel@latest link \
-                              --yes \
-                              --project="$VERCEL_PROJECT_NAME" \
-                              --scope="$VERCEL_SCOPE" \
-                              --token="$VERCEL_TOKEN"
+                        bat '''
+                            npx --yes vercel@latest link --yes --project="%VERCEL_PROJECT_NAME%" --scope="%VERCEL_SCOPE%" --token="%VERCEL_TOKEN%"
 
-                            npx --yes vercel@latest pull \
-                              --yes \
-                              --environment=production \
-                              --token="$VERCEL_TOKEN"
+                            if errorlevel 1 exit /b 1
 
-                            npx --yes vercel@latest build \
-                              --prod \
-                              --token="$VERCEL_TOKEN"
+                            npx --yes vercel@latest pull --yes --environment=production --token="%VERCEL_TOKEN%"
+
+                            if errorlevel 1 exit /b 1
+
+                            npx --yes vercel@latest build --prod --token="%VERCEL_TOKEN%"
+
+                            if errorlevel 1 exit /b 1
                         '''
                     }
                 }
@@ -75,11 +71,8 @@ pipeline {
                             variable: 'VERCEL_TOKEN'
                         )
                     ]) {
-                        sh '''
-                            npx --yes vercel@latest deploy \
-                              --prebuilt \
-                              --prod \
-                              --token="$VERCEL_TOKEN"
+                        bat '''
+                            npx --yes vercel@latest deploy --prebuilt --prod --token="%VERCEL_TOKEN%"
                         '''
                     }
                 }
