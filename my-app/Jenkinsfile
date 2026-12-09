@@ -1,4 +1,5 @@
 
+
 pipeline {
     agent any
 
@@ -44,18 +45,23 @@ pipeline {
                             variable: 'VERCEL_TOKEN'
                         )
                     ]) {
+
+                        echo 'Linking Vercel project...'
+
                         bat '''
-                            npx --yes vercel@latest link --yes --project="%VERCEL_PROJECT_NAME%" --scope="%VERCEL_SCOPE%" --token="%VERCEL_TOKEN%"
+                            call npx --yes vercel@latest link --yes --project="%VERCEL_PROJECT_NAME%" --scope="%VERCEL_SCOPE%" --token="%VERCEL_TOKEN%"
+                        '''
 
-                            if errorlevel 1 exit /b 1
+                        echo 'Pulling Vercel production environment...'
 
-                            npx --yes vercel@latest pull --yes --environment=production --token="%VERCEL_TOKEN%"
+                        bat '''
+                            call npx --yes vercel@latest pull --yes --environment=production --token="%VERCEL_TOKEN%"
+                        '''
 
-                            if errorlevel 1 exit /b 1
+                        echo 'Building Next.js application...'
 
-                            npx --yes vercel@latest build --prod --token="%VERCEL_TOKEN%"
-
-                            if errorlevel 1 exit /b 1
+                        bat '''
+                            call npx --yes vercel@latest build --prod --token="%VERCEL_TOKEN%"
                         '''
                     }
                 }
@@ -71,8 +77,11 @@ pipeline {
                             variable: 'VERCEL_TOKEN'
                         )
                     ]) {
+
+                        echo 'Deploying prebuilt application to Vercel...'
+
                         bat '''
-                            npx --yes vercel@latest deploy --prebuilt --prod --token="%VERCEL_TOKEN%"
+                            call npx --yes vercel@latest deploy --prebuilt --prod --token="%VERCEL_TOKEN%"
                         '''
                     }
                 }
