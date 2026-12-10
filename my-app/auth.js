@@ -1,3 +1,4 @@
+
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import User from "./models/User";
@@ -8,6 +9,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+
+      authorization: {
+        params: {
+          scope: "openid email profile",
+        },
+      },
     }),
   ],
 
@@ -28,7 +35,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           });
 
           if (existingUser) {
-            // Update profile information without changing username
             await User.findOneAndUpdate(
               { email: user.email },
               {
@@ -44,7 +50,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
               }
             );
           } else {
-            // Generate username for a new user
             const baseUsername = (user.name || "user")
               .toLowerCase()
               .trim()
@@ -54,7 +59,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             let username = baseUsername;
             let count = 1;
 
-            // Ensure username is unique
             while (await User.findOne({ username })) {
               username = `${baseUsername}-${count}`;
               count++;
