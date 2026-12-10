@@ -94,7 +94,7 @@ export default function SupportPage() {
 
         <section className="border-t pt-6">
           <p className="text-sm text-gray-500">
-            © {new Date().getFullYear()} Shom1.
+             Shom1.
             All rights reserved.
           </p>
         </section>
