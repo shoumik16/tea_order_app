@@ -68,25 +68,26 @@ pipeline {
             }
         }
 
-        stage('Deploy to Vercel') {
-            steps {
-                dir('my-app') {
-                    withCredentials([
-                        string(
-                            credentialsId: 'VERCEL_TOKEN',
-                            variable: 'VERCEL_TOKEN'
-                        )
-                    ]) {
+       
+stage('Deploy to Vercel') {
+    steps {
+        dir('my-app') {
+            withCredentials([
+                string(
+                    credentialsId: 'VERCEL_TOKEN',
+                    variable: 'VERCEL_TOKEN'
+                )
+            ]) {
+                echo 'Deploying application to Vercel...'
 
-                        echo 'Deploying prebuilt application to Vercel...'
-
-                        bat '''
-                            call npx --yes vercel@latest deploy --prebuilt --prod --token="%VERCEL_TOKEN%"
-                        '''
-                    }
-                }
+                bat '''
+                    call npx --yes vercel@latest deploy --prod --token="%VERCEL_TOKEN%"
+                '''
             }
         }
+    }
+}
+
     }
 
     post {
