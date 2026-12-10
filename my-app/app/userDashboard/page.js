@@ -1,11 +1,20 @@
 
+
+import { Suspense } from "react";
 import { auth, signOut } from "@/auth";
 import { redirect } from "next/navigation";
 
-export default async function Dashboard() {
+export default function Dashboard() {
+  return (
+    <Suspense fallback={<p>Loading dashboard...</p>}>
+      <DashboardContent />
+    </Suspense>
+  );
+}
+
+async function DashboardContent() {
   const session = await auth();
-console.log(session);
-console.log("cccccc");
+
   if (!session?.user) {
     redirect("/login");
   }
@@ -19,6 +28,7 @@ console.log("cccccc");
       <form
         action={async () => {
           "use server";
+
           await signOut({
             redirectTo: "/login",
           });
